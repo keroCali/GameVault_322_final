@@ -1,0 +1,58 @@
+@model UserGame
+@{
+    ViewData["Title"] = Model.Game?.Title ?? "Detay";
+}
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="game-detail-img">
+            @if (!string.IsNullOrEmpty(Model.Game?.CoverImageUrl))
+            {
+                <img src="@Model.Game.CoverImageUrl" alt="@Model.Game?.Title" class="img-fluid rounded" />
+            }
+            else
+            {
+                <div class="game-card-placeholder large">
+                    <i class="bi bi-controller"></i>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-md-8">
+        <h2 class="fw-bold">@Model.Game?.Title</h2>
+        <div class="d-flex gap-2 mb-3">
+            <span class="badge bg-accent">@Model.Game?.Genre?.Name</span>
+            <span class="badge bg-secondary">@Model.Game?.Platform</span>
+            @switch (Model.Status)
+            {
+                case GameStatus.Backlog:
+                    <span class="badge bg-secondary">Sırada</span>
+                    break;
+                case GameStatus.Playing:
+                    <span class="badge bg-info">Oynanıyor</span>
+                    break;
+                case GameStatus.Completed:
+                    <span class="badge bg-success">Bitirildi</span>
+                    break;
+                case GameStatus.Dropped:
+                    <span class="badge bg-danger">Bırakıldı</span>
+                    break;
+            }
+        </div>
+
+        @if (Model.Rating.HasValue)
+        {
+            <p><strong>Puanım:</strong> @Model.Rating / 10</p>
+        }
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <p><strong>Notlarım:</strong> @Model.Notes</p>
+        }
+        <p class="text-muted"><small>Eklenme: @Model.AddedDate.ToString("dd MMMM yyyy")</small></p>
+
+        <div class="d-flex gap-2 mt-4">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-light"><i class="bi bi-pencil"></i> Düzenle</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Kütüphaneye Dön</a>
+        </div>
+    </div>
+</div>

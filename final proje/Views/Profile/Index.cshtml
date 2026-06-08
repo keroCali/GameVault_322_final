@@ -1,0 +1,103 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = Model.User.DisplayName ?? Model.User.UserName ?? "Profil";
+}
+
+<div class="profile-header mb-4">
+    <div class="d-flex align-items-center gap-4">
+        <div class="profile-avatar">
+            <i class="bi bi-person-circle"></i>
+        </div>
+        <div>
+            <h2 class="fw-bold mb-1">@(Model.User.DisplayName ?? Model.User.UserName)</h2>
+            <p class="text-muted mb-0">@@@Model.User.UserName</p>
+            <small class="text-muted">Katılım: @Model.User.JoinDate.ToString("MMMM yyyy")</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <h3 class="fw-bold">@Model.TotalGames</h3>
+            <small class="text-muted">Toplam Oyun</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <h3 class="fw-bold text-success">@Model.CompletedGames</h3>
+            <small class="text-muted">Bitirildi</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <h3 class="fw-bold text-info">@Model.PlayingGames</h3>
+            <small class="text-muted">Oynanıyor</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <h3 class="fw-bold text-warning">@(Model.AverageRating > 0 ? Model.AverageRating.ToString("F1") : "-")</h3>
+            <small class="text-muted">Ort. Puan</small>
+        </div>
+    </div>
+</div>
+
+@if (Model.UserGames.Any())
+{
+    <h4 class="section-title"><i class="bi bi-collection"></i> Oyun Kütüphanesi</h4>
+    <div class="row g-4">
+        @foreach (var ug in Model.UserGames)
+        {
+            <div class="col-md-4 col-lg-3">
+                <div class="game-card">
+                    <a asp-controller="Games" asp-action="Details" asp-route-id="@ug.GameId" class="text-decoration-none">
+                        <div class="game-card-img">
+                            @if (!string.IsNullOrEmpty(ug.Game?.CoverImageUrl))
+                            {
+                                <img src="@ug.Game.CoverImageUrl" alt="@ug.Game?.Title" />
+                            }
+                            else
+                            {
+                                <div class="game-card-placeholder">
+                                    <i class="bi bi-controller"></i>
+                                </div>
+                            }
+                            @switch (ug.Status)
+                            {
+                                case GameStatus.Playing:
+                                    <span class="game-card-badge bg-info">Oynanıyor</span>
+                                    break;
+                                case GameStatus.Completed:
+                                    <span class="game-card-badge bg-success">Bitirildi</span>
+                                    break;
+                                case GameStatus.Dropped:
+                                    <span class="game-card-badge bg-danger">Bırakıldı</span>
+                                    break;
+                                default:
+                                    <span class="game-card-badge">Sırada</span>
+                                    break;
+                            }
+                        </div>
+                        <div class="game-card-body">
+                            <h6 class="game-card-title">@ug.Game?.Title</h6>
+                            <small class="text-muted">
+                                @if (ug.Rating.HasValue)
+                                {
+                                    <span>⭐ @ug.Rating/10</span>
+                                }
+                            </small>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="text-center text-muted py-5">
+        <i class="bi bi-collection" style="font-size: 3rem;"></i>
+        <p class="mt-3">Bu kullanıcının henüz kütüphanesinde oyun yok.</p>
+    </div>
+}

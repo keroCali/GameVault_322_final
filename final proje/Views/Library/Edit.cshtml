@@ -1,0 +1,40 @@
+@model UserGame
+@{
+    ViewData["Title"] = "Kütüphane - Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="form-card">
+            <h3 class="mb-4"><i class="bi bi-pencil-square"></i> @Model.Game?.Title</h3>
+            <form asp-action="Edit" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">Durum</label>
+                    <select name="status" class="form-select">
+                        <option value="@GameStatus.Backlog" selected="@(Model.Status == GameStatus.Backlog)">Sırada</option>
+                        <option value="@GameStatus.Playing" selected="@(Model.Status == GameStatus.Playing)">Oynanıyor</option>
+                        <option value="@GameStatus.Completed" selected="@(Model.Status == GameStatus.Completed)">Bitirildi</option>
+                        <option value="@GameStatus.Dropped" selected="@(Model.Status == GameStatus.Dropped)">Bırakıldı</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Puan (1-10)</label>
+                    <input type="number" name="rating" value="@Model.Rating" class="form-control" min="1" max="10" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Notlar</label>
+                    <textarea name="notes" class="form-control" rows="3">@Model.Notes</textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-accent"><i class="bi bi-check-lg"></i> Güncelle</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

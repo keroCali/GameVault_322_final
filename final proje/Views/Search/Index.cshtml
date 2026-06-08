@@ -1,0 +1,115 @@
+@model SearchViewModel
+@{
+    ViewData["Title"] = "Arama";
+}
+
+<h2 class="mb-4"><i class="bi bi-search"></i> Arama</h2>
+
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-6">
+        <input type="text" name="q" value="@Model.Query" class="form-control form-control-lg" placeholder="Oyun veya kullanıcı ara..." />
+    </div>
+    <div class="col-md-3">
+        <select name="type" class="form-select form-select-lg">
+            <option value="games" selected="@(Model.SearchType == "games")">🎮 Oyunlar</option>
+            <option value="users" selected="@(Model.SearchType == "users")">👤 Kullanıcılar</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-accent btn-lg w-100"><i class="bi bi-search"></i> Ara</button>
+    </div>
+</form>
+
+@if (!string.IsNullOrWhiteSpace(Model.Query))
+{
+    <h5 class="text-muted mb-3">"@Model.Query" için sonuçlar:</h5>
+
+    @if (Model.SearchType == "games")
+    {
+        @if (Model.Games != null && Model.Games.Any())
+        {
+            <div class="row g-4">
+                @foreach (var game in Model.Games)
+                {
+                    <div class="col-md-4 col-lg-3">
+                        <div class="game-card position-relative">
+                            <a asp-controller="Games" asp-action="Details" asp-route-id="@game.Id" class="text-decoration-none">
+                                <div class="game-card-img">
+                                    @if (!string.IsNullOrEmpty(game.CoverImageUrl))
+                                    {
+                                        <img src="@game.CoverImageUrl" alt="@game.Title" />
+                                    }
+                                    else
+                                    {
+                                        <div class="game-card-placeholder">
+                                            <i class="bi bi-controller"></i>
+                                        </div>
+                                    }
+                                    <span class="game-card-badge">@game.Genre?.Name</span>
+                                    
+                                    @if (game.ApiGameId.HasValue)
+                                    {
+                                        <span class="badge bg-info position-absolute m-2" style="top: 0; left: 0; font-size: 0.7rem; color: #0f0f1a !important;">API</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning position-absolute m-2" style="top: 0; left: 0; font-size: 0.7rem; color: #0f0f1a !important;">Özel</span>
+                                    }
+                                </div>
+                                <div class="game-card-body">
+                                    <h6 class="game-card-title text-truncate" title="@game.Title">@game.Title</h6>
+                                    <small class="text-muted text-truncate d-block">@game.Platform @(game.ReleaseYear.HasValue ? $"· {game.ReleaseYear}" : "")</small>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center text-muted py-4">
+                <i class="bi bi-search" style="font-size: 2rem;"></i>
+                <p class="mt-2">Oyun bulunamadı.</p>
+            </div>
+        }
+    }
+    else
+    {
+        @if (Model.Users != null && Model.Users.Any())
+        {
+            <div class="row g-4">
+                @foreach (var user in Model.Users)
+                {
+                    <div class="col-md-4">
+                        <a asp-controller="Profile" asp-action="Index" asp-route-id="@user.UserName" class="text-decoration-none">
+                            <div class="user-card">
+                                <div class="user-card-avatar">
+                                    <i class="bi bi-person-circle"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-0">@(user.DisplayName ?? user.UserName)</h6>
+                                    <small class="text-muted">@@@user.UserName</small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center text-muted py-4">
+                <i class="bi bi-person-x" style="font-size: 2rem;"></i>
+                <p class="mt-2">Kullanıcı bulunamadı.</p>
+            </div>
+        }
+    }
+}
+else
+{
+    <div class="text-center text-muted py-5">
+        <i class="bi bi-search" style="font-size: 3rem;"></i>
+        <p class="mt-3">Oyun veya kullanıcı aramak için yukarıdaki alanı kullanın.</p>
+    </div>
+}

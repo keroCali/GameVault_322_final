@@ -1,0 +1,66 @@
+@model Game
+@{
+    ViewData["Title"] = "Yeni Oyun Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="form-card">
+            <h3 class="mb-4"><i class="bi bi-plus-circle"></i> Yeni Oyun Ekle</h3>
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" placeholder="Oyun adını giriniz" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="Oyun açıklaması"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Platform" class="form-label"></label>
+                        <select asp-for="Platform" asp-items="@((List<SelectListItem>)ViewBag.Platforms)" class="form-select">
+                            <option value="">-- Platform Seçin --</option>
+                        </select>
+                        <span asp-validation-for="Platform" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="GenreId" class="form-label"></label>
+                        <select asp-for="GenreId" asp-items="@((SelectList)ViewBag.Genres)" class="form-select">
+                            <option value="">-- Tür Seçin --</option>
+                        </select>
+                        <span asp-validation-for="GenreId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="ReleaseYear" class="form-label"></label>
+                        <input asp-for="ReleaseYear" class="form-control" placeholder="2024" />
+                        <span asp-validation-for="ReleaseYear" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="CoverImageUrl" class="form-label"></label>
+                        <input asp-for="CoverImageUrl" class="form-control" placeholder="https://..." />
+                        <span asp-validation-for="CoverImageUrl" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-accent"><i class="bi bi-check-lg"></i> Kaydet</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

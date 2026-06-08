@@ -1,0 +1,39 @@
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Mono auto generated files
+mono_crash.*
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Re]leases/
+x64/
+x86/
+[Aa]rm/
+[Aa]rm64/
+bbin/
+bin/
+obj/
+[Log]s/
+[Te]mp/
+
+# Visual Studio 2015/2017/2019/2022 cache/options directory
+.vs/
+
+# SQLite databases (we want to exclude the actual DB instances so they don't overwrite user data, but keep the schema and migrations)
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Rider / IntelliJ
+.idea/
+
+# Visual Studio Code
+.vscode/

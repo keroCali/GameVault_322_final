@@ -1,0 +1,72 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="hero-section text-center mb-5">
+    <h1 class="display-4 fw-bold"><i class="bi bi-controller"></i> GameVault</h1>
+    <p class="lead text-muted">Kişisel oyun kütüphanenizi oluşturun, oyunlarınızı takip edin ve diğer oyuncularla bağlantı kurun.</p>
+    @if (!SignInManager.IsSignedIn(User))
+    {
+        <a asp-controller="Account" asp-action="Register" class="btn btn-accent btn-lg mt-3">
+            <i class="bi bi-rocket-takeoff"></i> Hemen Başla
+        </a>
+    }
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="stat-card text-center">
+            <i class="bi bi-joystick stat-icon"></i>
+            <h2 class="fw-bold">@Model.TotalGames</h2>
+            <p class="text-muted">Toplam Oyun</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card text-center">
+            <i class="bi bi-people stat-icon"></i>
+            <h2 class="fw-bold">@Model.TotalUsers</h2>
+            <p class="text-muted">Kayıtlı Kullanıcı</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card text-center">
+            <i class="bi bi-collection stat-icon"></i>
+            <h2 class="fw-bold">@Model.TotalLibraryEntries</h2>
+            <p class="text-muted">Kütüphane Kaydı</p>
+        </div>
+    </div>
+</div>
+
+@if (Model.RecentGames.Any())
+{
+    <h3 class="section-title"><i class="bi bi-clock-history"></i> Son Eklenen Oyunlar</h3>
+    <div class="row g-4 mb-5">
+        @foreach (var game in Model.RecentGames)
+        {
+            <div class="col-md-4 col-lg-2">
+                <a asp-controller="Games" asp-action="Details" asp-route-id="@game.Id" class="text-decoration-none">
+                    <div class="game-card">
+                        <div class="game-card-img">
+                            @if (!string.IsNullOrEmpty(game.CoverImageUrl))
+                            {
+                                <img src="@game.CoverImageUrl" alt="@game.Title" />
+                            }
+                            else
+                            {
+                                <div class="game-card-placeholder">
+                                    <i class="bi bi-controller"></i>
+                                </div>
+                            }
+                            <span class="game-card-badge">@game.Genre?.Name</span>
+                        </div>
+                        <div class="game-card-body">
+                            <h6 class="game-card-title">@game.Title</h6>
+                            <small class="text-muted">@game.Platform · @game.ReleaseYear</small>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}

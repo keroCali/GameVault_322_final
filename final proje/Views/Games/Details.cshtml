@@ -1,0 +1,94 @@
+@model Game
+@inject Microsoft.AspNetCore.Identity.SignInManager<ApplicationUser> SignInManager
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="game-detail-img">
+            @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+            {
+                <img src="@Model.CoverImageUrl" alt="@Model.Title" class="img-fluid rounded w-100" />
+            }
+            else
+            {
+                <div class="game-card-placeholder large">
+                    <i class="bi bi-controller"></i>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-md-8">
+        <h2 class="fw-bold">@Model.Title</h2>
+        <div class="d-flex gap-2 mb-3">
+            <span class="badge bg-accent">@Model.Genre?.Name</span>
+            <span class="badge bg-secondary">@Model.Platform</span>
+            @if (Model.ReleaseYear.HasValue)
+            {
+                <span class="badge bg-secondary">@Model.ReleaseYear</span>
+            }
+            @if (Model.ApiGameId.HasValue)
+            {
+                <span class="badge bg-info" style="color: #0f0f1a !important;">API Oyun Kartı</span>
+            }
+            else
+            {
+                <span class="badge bg-warning" style="color: #0f0f1a !important;">Özel Oyun</span>
+            }
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <p class="text-secondary" style="font-size: 1.1rem; line-height: 1.8;">@Model.Description</p>
+        }
+        else
+        {
+            <p class="text-muted">Açıklama bulunmuyor.</p>
+        }
+
+        <div class="d-flex gap-2 mt-4">
+            @if (SignInManager.IsSignedIn(User))
+            {
+                @if (ViewBag.IsInLibrary == true)
+                {
+                    <button class="btn btn-success px-4" disabled>
+                        <i class="bi bi-check-lg"></i> Kütüphanenizde
+                    </button>
+                }
+                else
+                {
+                    <form asp-controller="Library" asp-action="AddGame" method="post">
+                        <input type="hidden" name="gameId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-accent px-4">
+                            <i class="bi bi-plus-lg"></i> Kütüphaneme Ekle
+                        </button>
+                    </form>
+                }
+            }
+
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-light px-3">
+                <i class="bi bi-pencil"></i> Düzenle
+            </a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger px-3">
+                <i class="bi bi-trash"></i> Sil
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary px-3">Geri</a>
+        </div>
+
+        @if (Model.UserGames != null && Model.UserGames!.Any() == true)
+        {
+            <div class="mt-4 pt-4 border-top border-secondary">
+                <h5>📊 Kütüphane İstatistikleri</h5>
+                <p class="text-muted">@(Model.UserGames?.Count ?? 0) oyuncunun kütüphanesinde ekli.</p>
+                @{
+                    var rated = Model.UserGames?.Where(ug => ug.Rating.HasValue).ToList() ?? new List<UserGame>();
+                }
+                @if (rated.Any())
+                {
+                    <p class="text-muted">Ortalama Oyuncu Puanı: <strong class="text-white">@rated.Average(ug => ug.Rating!.Value).ToString("F1")</strong> / 10</p>
+                }
+            </div>
+        }
+    </div>
+</div>
